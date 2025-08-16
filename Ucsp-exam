@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UCSP Q1 (Modules 1–6) – Critical Thinking Exam</title>
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --card: #ffffff;
+    --text: #222;
+    --muted: #666;
+    --accent: #2563eb;
+    --border: #e5e7eb;
+    --good: #16a34a;
+    --bad: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .container {
+    max-width: 900px; margin: 0 auto; padding: 16px;
+  }
+  h1 { font-size: 1.4rem; margin: 8px 0; }
+  h2 { font-size: 1.1rem; margin: 18px 0 6px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  label { font-size: .95rem; color: var(--muted); }
+  input[type="text"] {
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; width: 100%; max-width: 320px;
+  }
+  .q {
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin: 12px 0;
+  }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .choices { display: grid; gap: 6px; }
+  .choice {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+  }
+  .choice:hover { border-color: var(--accent); }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .sticky-submit {
+    position: sticky; bottom: 0; z-index: 9; background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  button {
+    background: var(--accent); color: #fff; border: 0; padding: 12px 16px;
+    border-radius: 10px; font-weight: 600; cursor: pointer;
+  }
+  button.secondary { background: #111827; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .grid-2 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); }
+  .result-good { color: var(--good); font-weight: 700; }
+  .result-bad { color: var(--bad); font-weight: 700; }
+  .badge { display:inline-block; background:#e8eefc; color:#1e3a8a; padding:2px 8px; border-radius:999px; font-size:.75rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <h1>UCSP Q1 (Modules 1–6) – Critical Thinking Exam</h1>
+    <div class="muted">Simple & clean • Multiple choice • Choices randomized • Answers & explanations shown after submission • No timer</div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <label>Student Name</label>
+        <input id="studentName" type="text" placeholder="Your full name (optional)" />
+      </div>
+      <div>
+        <label>Section / Class</label>
+        <input id="studentSection" type="text" placeholder="e.g., HUMSS 12-A (optional)" />
+      </div>
+    </div>
+    <div style="margin-top:10px;" class="muted">
+      Tips: Read each scenario carefully. Pick the BEST answer. You can scroll back anytime before submitting.
+    </div>
+  </div>
+
+  <div id="quizRoot"></div>
+
+  <div class="sticky-submit">
+    <div class="container" style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+      <div class="muted"><span id="progressBadge" class="badge">0 answered</span></div>
+      <div style="display:flex; gap:8px;">
+        <button class="ghost" id="resetBtn" type="button">Clear All Answers</button>
+        <button class="secondary" id="shuffleBtn" type="button">Shuffle Choices</button>
+        <button id="submitBtn" type="button">Submit Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results"></div>
+</main>
+
+<script>
+// Fisher–Yates shuffle
+function shuffle(array) {
+  const a = array.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// === DATA STRUCTURE =========================================================
+// Grouped by module. Each item: { stem, choices:[{text, correct}], explanation }
+const modules = [
+  {
+    title: "Module 1 — Nature, Goals, & Perspectives (Anthropology, Sociology, Political Science)",
+    items: [
+      { stem: "A city considers a curfew for minors. Which research focus best reflects political science?",
+        choices: [
+          {text:"How kin networks affect who supervises teens at night", correct:false},
+          {text:"How teens construct meanings of 'freedom' in peer talk", correct:false},
+          {text:"How policy design, enforcement capacity, and civil liberties shape the curfew's effects", correct:true},
+          {text:"How burial customs changed in the city over time", correct:false},
+        ],
+        explanation: "Political science emphasizes institutions, policy design, power, and civil liberties."},
+      { stem: "Immersing 8 months in a mountain village to grasp ritual meanings aligns most with:",
+        choices: [
+          {text:"Sociology via nationwide survey", correct:false},
+          {text:"Anthropology via ethnography/participant observation", correct:true},
+          {text:"Political science via constitutional analysis", correct:false},
+          {text:"Economics via market experiment", correct:false},
+        ],
+        explanation: "Long-term immersion to decode meanings is classic ethnographic anthropology."},
+      { stem: "Which is a sociological meso/macro question?",
+        choices: [
+          {text:"Why one student cheats on an exam", correct:false},
+          {text:"How school tracking systems reproduce inequality across districts", correct:true},
+          {text:"What symbols appear in a wedding ritual", correct:false},
+          {text:"Why a single voter abstains", correct:false},
+        ],
+        explanation: "Sociology links institutions/structures to patterned outcomes at group/societal scales."},
+      { stem: "A ban on sidewalk vending is studied through meanings of space, class dynamics, and ordinance power. This justifies using:",
+        choices: [
+          {text:"Only anthropology", correct:false},
+          {text:"Only sociology", correct:false},
+          {text:"Only political science", correct:false},
+          {text:"All three: anthropology (meanings), sociology (structure), political science (power)", correct:true},
+        ],
+        explanation: "Complex urban issues benefit from an integrated, multi-disciplinary lens."},
+      { stem: "Which plan best meets ethics in a prison study?",
+        choices: [
+          {text:"Offer sentence reductions for participation", correct:false},
+          {text:"Secretly record to avoid bias", correct:false},
+          {text:"Obtain voluntary informed consent, ensure confidentiality, minimize harm", correct:true},
+          {text:"Publish names for transparency", correct:false},
+        ],
+        explanation: "Avoid coercion; prioritize consent, confidentiality, and beneficence."},
+      { stem: "Choosing a representative sample that mirrors population characteristics addresses:",
+        choices: [
+          {text:"External validity/generalizability", correct:true},
+          {text:"Construct validity only", correct:false},
+          {text:"Response bias only", correct:false},
+          {text:"Reliability irrelevance", correct:false},
+        ],
+        explanation: "Representative samples increase external validity and generalizability."},
+      { stem: "Which question requires operationalization before measurement?",
+        choices: [
+          {text:"How tall is this person in cm?", correct:false},
+          {text:"How 'political efficacy' varies across neighborhoods", correct:true},
+          {text:"Count of registered voters", correct:false},
+          {text:"Presence of curfew signage", correct:false},
+        ],
+        explanation: "Abstract concepts (like efficacy) must be defined into measurable indicators."},
+      { stem: "A comparative study of barangay disaster committees in two provinces primarily reflects:",
+        choices: [
+          {text:"Micro-level symbolic interactionism only", correct:false},
+          {text:"Meso-level institutional analysis", correct:true},
+          {text:"Biological anthropology", correct:false},
+          {text:"Experimental economics", correct:false},
+        ],
+        explanation: "Organizations and committees are meso-level structures/institutions."},
+      { stem: "When a researcher discloses funding ties to a developer, they observe:",
+        choices: [
+          {text:"Neutrality bias", correct:false},
+          {text:"Transparency and conflict-of-interest ethics", correct:true},
+          {text:"Sampling error", correct:false},
+          {text:"Double-blind design", correct:false},
+        ],
+        explanation: "Disclosing funding ensures transparency about potential conflicts."},
+      { stem: "Which best shows triangulation?",
+        choices: [
+          {text:"Only interviews", correct:false},
+          {text:"Interviews + observation + documents to study an issue", correct:true},
+          {text:"One long survey", correct:false},
+          {text:"Only field notes", correct:false},
+        ],
+        explanation: "Triangulation mixes methods/sources to strengthen findings."},
+      { stem: "Studying how informal rules inside a council shape policy outcomes links to:",
+        choices: [
+          {text:"Institutionalism in political science", correct:true},
+          {text:"Linguistic anthropology only", correct:false},
+          {text:"Biological determinism", correct:false},
+          {text:"Pure voluntarism", correct:false},
+        ],
+        explanation: "Institutionalism examines formal/informal rules and their effects."},
+      { stem: "A quick nationwide snapshot of attitudes is best captured by:",
+        choices: [
+          {text:"Cross-sectional survey", correct:true},
+          {text:"Ethnography", correct:false},
+          {text:"Historical archival analysis", correct:false},
+          {text:"Participant action research only", correct:false},
+        ],
+        explanation: "Cross-sectional surveys provide snapshots across a population."},
+    ]
+  },
+  {
+    title: "Module 2 — Concepts, Aspects, & Change in Culture and Society",
+    items: [
+      { stem: "School buildings & uniforms vs unspoken 'who sits where' rules illustrate:",
+        choices: [
+          {text:"Material vs nonmaterial culture", correct:true},
+          {text:"Society vs culture", correct:false},
+          {text:"Sanctions vs mores", correct:false},
+          {text:"Institutions vs organizations", correct:false},
+        ],
+        explanation: "Objects are material culture; norms are nonmaterial culture."},
+      { stem: "Peers teasing a classmate for breaking a minor norm is:",
+        choices: [
+          {text:"Formal negative sanction", correct:false},
+          {text:"Informal negative sanction", correct:true},
+          {text:"Formal positive sanction", correct:false},
+          {text:"Informal positive sanction", correct:false},
+        ],
+        explanation: "Informal peer disapproval discourages behavior."},
+      { stem: "A foreign food trend spreads via influencers; locals adopt foreign techniques later. Concepts involved:",
+        choices: [
+          {text:"Diffusion and acculturation", correct:true},
+          {text:"Assimilation and taboo", correct:false},
+          {text:"Enculturation only", correct:false},
+          {text:"Ethnocide", correct:false},
+        ],
+        explanation: "Spread across groups (diffusion); sustained contact exchange (acculturation)."},
+      { stem: "Law still bans e-payments even as most vendors use QR codes. This is:",
+        choices: [
+          {text:"Cultural lag", correct:true},
+          {text:"Cultural relativism", correct:false},
+          {text:"Universals", correct:false},
+          {text:"Anomie", correct:false},
+        ],
+        explanation: "Technology changed faster than norms/law."},
+      { stem: "Cycling club that respects school rules is a:",
+        choices: [
+          {text:"Subculture", correct:true},
+          {text:"Counterculture", correct:false},
+          {text:"Dominant culture", correct:false},
+          {text:"Deviant culture", correct:false},
+        ],
+        explanation: "Distinct but not oppositional to the larger culture."},
+      { stem: "Which best shows social structure constraining choices?",
+        choices: [
+          {text:"Picking a favorite color", correct:false},
+          {text:"Residency rule blocks qualified applicant", correct:true},
+          {text:"Inventing a recipe", correct:false},
+          {text:"Friends choose to travel", correct:false},
+        ],
+        explanation: "Rules shape opportunities beyond preference."},
+      { stem: "A value is to norm as 'honesty' is to:",
+        choices: [
+          {text:"'Do not cheat on exams'", correct:true},
+          {text:"Blue uniform", correct:false},
+          {text:"City hall building", correct:false},
+          {text:"Hashtag", correct:false},
+        ],
+        explanation: "Values are ideals; norms are specific behavioral rules."},
+      { stem: "New tech creates jobs faster than schools adjust curricula. Effect:",
+        choices: [
+          {text:"Cultural lag in education", correct:true},
+          {text:"Relativism", correct:false},
+          {text:"Enculturation only", correct:false},
+          {text:"Taboo", correct:false},
+        ],
+        explanation: "Nonmaterial culture (curricula) lags behind material changes."},
+      { stem: "A migrant integrates language and food of host society while keeping religious rites. This is:",
+        choices: [
+          {text:"Integration/Multiculturalism (not full assimilation)", correct:true},
+          {text:"Total assimilation", correct:false},
+          {text:"Segregation", correct:false},
+          {text:"Ethnocentrism", correct:false},
+        ],
+        explanation: "Adopting some elements while retaining distinct identity indicates integration."},
+      { stem: "Wearing barong at formal events exemplifies:",
+        choices: [
+          {text:"Symbolic expression of national identity", correct:true},
+          {text:"Counterculture", correct:false},
+          {text:"Materialism only", correct:false},
+          {text:"Economic capital", correct:false},
+        ],
+        explanation: "Cultural symbols convey shared identity."},
+      { stem: "Community debates a proposed casino; most oppose due to moral concerns. The moral rule is a:",
+        choices: [
+          {text:"Mores", correct:true},
+          {text:"Folkway", correct:false},
+          {text:"Taboo", correct:false},
+          {text:"Customary sanction", correct:false},
+        ],
+        explanation: "Mores are strong moral norms guiding right/wrong."},
+      { stem: "Which scenario shows institutional change?",
+        choices: [
+          {text:"Switching class sections", correct:false},
+          {text:"Rewriting school discipline code after consultation", correct:true},
+          {text:"Painting a classroom", correct:false},
+          {text:"A one-time pep rally", correct:false},
+        ],
+        explanation: "Formal rules and roles are redesigned (institution-level)."},
+    ]
+  },
+  {
+    title: "Module 3 — Cultural Relativism & Ethnocentrism",
+    items: [
+      { stem: "Which reaction is most ethnocentric?",
+        choices: [
+          {text:"Calling another group's ritual 'irrational' for differing from ours", correct:true},
+          {text:"Asking locals to explain a ritual first", correct:false},
+          {text:"Comparing practices for similarities", correct:false},
+          {text:"Noting historical roots", correct:false},
+        ],
+        explanation: "Judging others by one's own standards is ethnocentrism."},
+      { stem: "Cultural relativism primarily urges us to:",
+        choices: [
+          {text:"Suspend judgment and consider internal meanings", correct:true},
+          {text:"Adopt all practices uncritically", correct:false},
+          {text:"Rank cultures from primitive to advanced", correct:false},
+          {text:"Impose universal sanctions", correct:false},
+        ],
+        explanation: "Understand practices within their cultural context."},
+      { stem: "A museum label calls a community 'backward' for not industrializing. Problem:",
+        choices: [
+          {text:"Ethnocentric evolutionary ranking", correct:true},
+          {text:"Relativist neutrality", correct:false},
+          {text:"Emic description only", correct:false},
+          {text:"Sampling bias", correct:false},
+        ],
+        explanation: "It ranks cultures on a single evolutionary scale."},
+      { stem: "Which stance balances cultural relativism with human rights?",
+        choices: [
+          {text:"Understand context but oppose practices that cause clear harm", correct:true},
+          {text:"Total non-judgment", correct:false},
+          {text:"Universal condemnation of all differences", correct:false},
+          {text:"Only local norms matter", correct:false},
+        ],
+        explanation: "Ethical relativism has limits where harm/rights are at stake."},
+      { stem: "A student insists only Western medicine works. This is:",
+        choices: [
+          {text:"Ethnocentrism in health beliefs", correct:true},
+          {text:"Cultural diffusion", correct:false},
+          {text:"Acculturation", correct:false},
+          {text:"Taboo", correct:false},
+        ],
+        explanation: "Favoring one's own medical system as superior."},
+      { stem: "Fieldwork principle most useful to avoid ethnocentrism:",
+        choices: [
+          {text:"Emic perspective seeking local meanings", correct:true},
+          {text:"Etic-only perspective", correct:false},
+          {text:"Judgment-first approach", correct:false},
+          {text:"Laboratory isolation", correct:false},
+        ],
+        explanation: "Emic captures insiders' viewpoints."},
+      { stem: "A class debates a rite that appears costly. A relativist question would be:",
+        choices: [
+          {text:"What social functions or meanings justify the cost locally?", correct:true},
+          {text:"Why don't they modernize?", correct:false},
+          {text:"Who profits?", correct:false},
+          {text:"Can we ban it immediately?", correct:false},
+        ],
+        explanation: "Relativism asks about internal rationales/meanings."},
+      { stem: "Which policy best reduces ethnocentrism on campus?",
+        choices: [
+          {text:"Intercultural dialogues and perspective-taking activities", correct:true},
+          {text:"Ranking cultures by GDP", correct:false},
+          {text:"Uniform food week only", correct:false},
+          {text:"Silencing minority groups to keep peace", correct:false},
+        ],
+        explanation: "Dialogue builds empathy and context understanding."},
+      { stem: "Rejecting a peer’s language as 'wrong English' despite its rule-governed grammar shows:",
+        choices: [
+          {text:"Linguistic ethnocentrism", correct:true},
+          {text:"Code-switching", correct:false},
+          {text:"Acculturation", correct:false},
+          {text:"Cultural lag", correct:false},
+        ],
+        explanation: "Devalues another variety by one's own standard."},
+      { stem: "Seeing one's culture as the 'default human' is called:",
+        choices: [
+          {text:"Ethnocentrism", correct:true},
+          {text:"Cultural relativism", correct:false},
+          {text:"Cultural universal", correct:false},
+          {text:"Value neutrality", correct:false},
+        ],
+        explanati
